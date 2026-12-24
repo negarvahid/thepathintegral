@@ -17,7 +17,7 @@ export const sections: Section[] = [
     id: "ai",
     label: "AI",
     description: "Practical AI engineering: skills, implementations, experiments and architectural decisions.",
-    online: false,
+    online: true,
   },
   {
     id: "intuition",
