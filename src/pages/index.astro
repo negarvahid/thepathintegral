@@ -7,9 +7,8 @@ import { categories } from "../data/selectedWork";
   <div class="home" data-filterable>
     <h1>
       A collection of <span class="nowrap"><button type="button" data-show="projects" aria-pressed="false">projects</button>,</span>
-      <span class="nowrap"><button type="button" data-show="blogs" aria-pressed="false">blogs</button>,</span>
-      <button type="button" data-show="videos" aria-pressed="false">videos</button> and
-      <button type="button" data-show="essays" aria-pressed="false">essays</button> about AI engineering and deep tech.
+      <button type="button" data-show="blogs" aria-pressed="false">blogs</button> and
+      <button type="button" data-show="videos" aria-pressed="false">videos</button> about AI engineering and deep tech.
     </h1>
 
     {categories.map((category) => <Category {...category} />)}
