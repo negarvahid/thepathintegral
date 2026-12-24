@@ -3,12 +3,15 @@ import type { TopicId } from "./topics";
 
 /** Work shown on the Home page: grouped by category. */
 export interface Work {
-  kind: "Project" | "Article" | "Tutorial" | "Video course" | "Podcast" | "Essay";
+  kind: "Video" | "Blog" | "Project" | "Essay";
   title: string;
+  /** One short sentence that says what it is. */
+  about?: string;
   /** "wall" and "curve" can be dragged; any other name is a file in src/assets/pictures. */
   picture?: string;
   /** The section page that lists the piece. */
   section: Section["id"];
+  /** The first one is shown as the label. */
   topics: TopicId[];
   /** Real Python pieces use the "Updated" date shown on their page. */
   date?: string;
@@ -25,8 +28,9 @@ const allCategories: { name: string; works: Work[] }[] = [
     name: "Videos",
     works: [
       {
-        kind: "Video course",
+        kind: "Video",
         title: "Using the Claude API in Python",
+        about: "Use Claude in your own Python programs.",
         picture: "claude-api",
         section: "ai",
         topics: ["ai-engineering"],
@@ -35,8 +39,9 @@ const allCategories: { name: string; works: Work[] }[] = [
         href: "https://realpython.com/courses/using-claude-api-python/",
       },
       {
-        kind: "Video course",
+        kind: "Video",
         title: "Converting Documents With MarkItDown",
+        about: "Turn PDFs and Office files into Markdown.",
         picture: "markitdown",
         section: "ai",
         topics: ["ai-engineering"],
@@ -45,8 +50,9 @@ const allCategories: { name: string; works: Work[] }[] = [
         href: "https://realpython.com/courses/converting-documents-markdown-markitdown/",
       },
       {
-        kind: "Video course",
+        kind: "Video",
         title: "PyTorch vs TensorFlow",
+        about: "Compare two deep learning libraries.",
         picture: "pytorch-tensorflow",
         section: "ai",
         topics: ["deep-learning"],
@@ -59,8 +65,9 @@ const allCategories: { name: string; works: Work[] }[] = [
     name: "Blogs",
     works: [
       {
-        kind: "Tutorial",
+        kind: "Blog",
         title: "Prepare Audio Data With TorchAudio",
+        about: "Load, trim and add noise to sound files.",
         picture: "torchaudio",
         section: "ai",
         topics: ["deep-learning"],
@@ -69,7 +76,7 @@ const allCategories: { name: string; works: Work[] }[] = [
         href: "https://realpython.com/python-torchaudio/",
       },
       {
-        kind: "Article",
+        kind: "Blog",
         title: "VQE, explained",
         section: "intuition",
         topics: ["quantum-computing"],
@@ -78,8 +85,9 @@ const allCategories: { name: string; works: Work[] }[] = [
         hidden: true, // also set as draft in src/content/articles/vqe-explained.mdx
       },
       {
-        kind: "Tutorial",
+        kind: "Blog",
         title: "Quantum Computing Basics With Qiskit",
+        about: "Learn qubits and run circuits in Python.",
         picture: "qiskit",
         section: "intuition",
         topics: ["quantum-computing"],
@@ -95,6 +103,7 @@ const allCategories: { name: string; works: Work[] }[] = [
       {
         kind: "Project",
         title: "XAI for Structural Walls",
+        about: "See how ML predicts a wall's strength.",
         picture: "wall",
         section: "projects",
         topics: ["explainable-ai", "machine-learning"],
@@ -103,6 +112,7 @@ const allCategories: { name: string; works: Work[] }[] = [
       {
         kind: "Project",
         title: "VQE Explorer",
+        about: "Watch a quantum algorithm step by step.",
         picture: "curve",
         section: "projects",
         topics: ["quantum-computing"],

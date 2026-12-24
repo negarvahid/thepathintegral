@@ -1,6 +1,7 @@
 ---
 import DraggablePicture from "./DraggablePicture.astro";
 import type { Work } from "../data/selectedWork";
+import { topicLabel } from "../data/topics";
 
 interface Props {
   works: Work[];
@@ -14,29 +15,39 @@ const isDraggable = (name?: string): name is keyof typeof hints => name !== unde
 ---
 <div class="works">
   {works.map((work) => {
+    const topics = work.topics.join(" ");
     const words = (
+      <a href={work.href}>
+        <span class="work-title">{work.title}</span>
+        <span class:list={["work-credit", { external: work.madeFor }]}>
+          {work.madeFor ? `${work.kind} for ${work.madeFor} ↗` : `${work.kind} by The Path Integral`}
+        </span>
+      </a>
+    );
+    const details = (
       <Fragment>
-      <span class="work-title">{work.title}</span>
-      <span class:list={["work-credit", { external: work.madeFor }]}>
-        {work.madeFor ? `Made for ${work.madeFor} ↗` : "The Path Integral"}
-      </span>
-      {work.date && <span class="work-date">{work.date}</span>}
+        {work.about && <p class="work-about">{work.about}</p>}
+        <p class="work-foot">
+          <a class="work-topic" href={`/?topics=${work.topics[0]}`}>{topicLabel(work.topics[0])}</a>
+          {work.date && <span class="work-date">{work.date}</span>}
+        </p>
       </Fragment>
     );
-    const topics = work.topics.join(" ");
     return isDraggable(work.picture) ? (
       <div class="work project" data-topics={topics}>
         <DraggablePicture name={work.picture} />
         <div class="project-text">
-          <a href={work.href}>{words}</a>
+          {words}
           <span class="work-hint" data-hint aria-live="polite">{hints[work.picture]}</span>
         </div>
+        {details}
       </div>
     ) : (
-      <a class="work" href={work.href} data-topics={topics}>
+      <div class="work" data-topics={topics}>
         {pictureSrc(work.picture) && <img src={pictureSrc(work.picture)} width="280" height="205" alt="" class:list={{ external: work.madeFor }} />}
-        <span class="work-text">{words}</span>
-      </a>
+        <div class="work-text">{words}</div>
+        {details}
+      </div>
     );
   })}
 </div>

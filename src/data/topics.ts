@@ -18,3 +18,6 @@ export const topics = [
 ] as const;
 
 export type TopicId = (typeof topics)[number]["subtopics"][number]["id"];
+
+export const topicLabel = (id: TopicId) =>
+  topics.flatMap((topic) => [...topic.subtopics]).find((sub) => sub.id === id)!.label;
