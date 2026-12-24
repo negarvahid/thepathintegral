@@ -22,6 +22,6 @@ export default defineConfig({
   output: "static",
   redirects: {
     "/contact": "/about/#contact",
-    "/articles": "/intuition/",
+    "/articles": "https://intuition.thepathintegral.org/",
   },
 });

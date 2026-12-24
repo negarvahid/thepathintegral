@@ -1,14 +1,15 @@
 /**
- * The sites that make up The Path Integral, in menu order.
+ * The sites that make up The Path Integral, in menu order. Each one lives at
+ * https://<id>.thepathintegral.org/.
  *
- * A section with `href: "/<id>/"` gets a page here, listing its pieces.
- * Change it to the section's own address once that site is online.
+ * Until a site is `online`, the menu opens a page here at /<id>/ that lists its
+ * pieces. Once it is, the menu opens the site and /<id>/ forwards to it.
  */
 export interface Section {
   id: "ai" | "intuition" | "essays" | "projects";
   label: string;
   description: string;
-  href: string;
+  online: boolean;
 }
 
 export const sections: Section[] = [
@@ -16,27 +17,29 @@ export const sections: Section[] = [
     id: "ai",
     label: "AI",
     description: "Practical AI engineering: skills, implementations, experiments and architectural decisions.",
-    href: "/ai/", // then https://ai.thepathintegral.org/
+    online: false,
   },
   {
     id: "intuition",
     label: "Intuition",
     description: "Mathematics, quantum computing, physics and computational science, explained interactively.",
-    href: "/intuition/", // then https://intuition.thepathintegral.org/
+    online: true,
   },
   {
     id: "essays",
     label: "Essays",
     description: "Independent essays.",
-    href: "/essays/", // then https://essays.thepathintegral.org/
+    online: true,
   },
   {
     id: "projects",
     label: "Projects",
     description: "Interactive tools you can run in your browser.",
-    href: "https://projects.thepathintegral.org/",
+    online: true,
   },
 ];
+
+export const siteUrl = ({ id }: Section) => `https://${id}.thepathintegral.org/`;
 
 /**
  * Consulting is switched off for now. To bring it back, set this to true and
@@ -45,7 +48,11 @@ export const sections: Section[] = [
 const showConsulting = false;
 
 export const menu: { id: string; label: string; href: string }[] = [
-  ...sections.map(({ id, label, href }) => ({ id, label, href })),
+  ...sections.map((section) => ({
+    id: section.id,
+    label: section.label,
+    href: section.online ? siteUrl(section) : `/${section.id}/`,
+  })),
   ...(showConsulting ? [{ id: "consulting", label: "Consulting", href: "/consulting/" }] : []),
   { id: "about", label: "About", href: "/about/" },
 ];
