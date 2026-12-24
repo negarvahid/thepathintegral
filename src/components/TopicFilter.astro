@@ -1,0 +1,95 @@
+---
+/**
+ * The Topics menu item and its panel.
+ * On a page marked data-filterable, filters its [data-category] sections.
+ * On any other page, opens Home with the ticked topics selected.
+ */
+import { topics } from "../data/topics";
+---
+<div id="topics" role="group" aria-label="Topics" hidden>
+  {topics.map((topic) => (
+    <div data-topic>
+      <label class="major"><input type="checkbox" data-major /> {topic.name}</label>
+      <div class="subtopics">
+        {topic.subtopics.map((sub) => (
+          <label><input type="checkbox" name="topic" value={sub.id} /> {sub.label}</label>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+<button type="button" id="show-all" hidden>Show all</button>
+
+<script>
+  // Shows the pieces that match any ticked topic, or everything when none is ticked.
+  // On Home, the words in the title also narrow the page to one category.
+  const toggle = document.querySelector<HTMLButtonElement>("#topics-toggle")!;
+  const panel = document.querySelector<HTMLElement>("#topics")!;
+  const showAll = document.querySelector<HTMLButtonElement>("#show-all")!;
+  const nothing = document.querySelector<HTMLElement>("#nothing");
+  const filterable = document.querySelector("[data-filterable]") !== null;
+  const words = [...document.querySelectorAll<HTMLButtonElement>("[data-show]")];
+  const groups = [...panel.querySelectorAll("[data-topic]")].map((group) => ({
+    major: group.querySelector<HTMLInputElement>("[data-major]")!,
+    subs: [...group.querySelectorAll<HTMLInputElement>("[name=topic]")],
+  }));
+  let onlyCategory: string | null = null;
+
+  const tickedTopics = () => groups.flatMap(({ subs }) => subs.filter((s) => s.checked).map((s) => s.value));
+  const setTopics = (ids: string[]) => groups.forEach(({ subs }) => subs.forEach((s) => (s.checked = ids.includes(s.value))));
+
+  function update() {
+    const ticked = tickedTopics();
+    for (const { major, subs } of groups) {
+      major.checked = subs.every((s) => s.checked);
+      major.indeterminate = !major.checked && subs.some((s) => s.checked);
+    }
+    let shown = 0;
+    for (const section of document.querySelectorAll<HTMLElement>("[data-category]")) {
+      const works = [...section.querySelectorAll<HTMLElement>("[data-topics]")];
+      for (const work of works) {
+        const own = work.dataset.topics!.split(" ");
+        work.hidden = ticked.length > 0 && !ticked.some((id) => own.includes(id));
+      }
+      // A category without pieces says "Coming soon" until a topic is ticked.
+      const hasContent = works.length > 0 ? works.some((work) => !work.hidden) : ticked.length === 0;
+      section.hidden = !hasContent || (onlyCategory !== null && section.dataset.category !== onlyCategory);
+      if (!section.hidden) shown++;
+    }
+    if (nothing) nothing.hidden = shown > 0;
+    toggle.querySelector("[data-count]")!.textContent = ticked.length ? ` (${ticked.length})` : "";
+    showAll.hidden = ticked.length === 0;
+  }
+
+  toggle.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  panel.addEventListener("change", (event) => {
+    const group = groups.find(({ major }) => major === event.target);
+    group?.subs.forEach((sub) => (sub.checked = group.major.checked));
+    const ticked = tickedTopics();
+    if (!filterable) setTopics([]); // so nothing stays ticked here after going back
+    update();
+    if (!filterable) location.assign(`/?topics=${ticked.join(",")}`);
+  });
+  showAll.addEventListener("click", () => {
+    setTopics([]);
+    update();
+    toggle.focus(); // the button hides itself
+  });
+  for (const word of words) {
+    word.addEventListener("click", () => {
+      onlyCategory = onlyCategory === word.dataset.show ? null : word.dataset.show!;
+      words.forEach((w) => w.setAttribute("aria-pressed", String(w.dataset.show === onlyCategory)));
+      update();
+    });
+  }
+
+  const requested = new URLSearchParams(location.search).get("topics");
+  if (filterable && requested) {
+    setTopics(requested.split(","));
+    history.replaceState(null, "", location.pathname);
+  }
+  update(); // the browser may restore ticks after going back
+</script>

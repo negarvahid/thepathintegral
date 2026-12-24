@@ -20,4 +20,8 @@ export default defineConfig({
     rehypePlugins: [rehypeKatex],
   },
   output: "static",
+  redirects: {
+    "/contact": "/about/#contact",
+    "/articles": "/intuition/",
+  },
 });

@@ -1,0 +1,28 @@
+---
+/** A page for each section that does not have its own site yet. */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Category from "../components/Category.astro";
+import { categories } from "../data/selectedWork";
+import { sections } from "../data/sections";
+
+export function getStaticPaths() {
+  return sections
+    .filter((section) => section.href === `/${section.id}/`)
+    .map((section) => ({ params: { section: section.id }, props: { section } }));
+}
+
+const { section } = Astro.props;
+const groups = categories
+  .map((category) => ({ ...category, works: category.works.filter((work) => work.section === section.id) }))
+  .filter((category) => category.works.length > 0 || category.name === section.label);
+---
+<BaseLayout title={`${section.label} | The Path Integral`} description={section.description} current={section.id}>
+  <div data-filterable>
+    <h1>{section.label}</h1>
+    <p class="section-note">{section.id}.thepathintegral.org, coming soon</p>
+
+    {groups.map((category) => <Category {...category} />)}
+
+    <p id="nothing" class="quiet" hidden>Nothing here yet.</p>
+  </div>
+</BaseLayout>

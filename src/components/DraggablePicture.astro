@@ -1,0 +1,56 @@
+---
+import { CURVE_START, WALL_START, curveLine, curvePoint, wallPaths } from "../lib/pictures";
+
+interface Props {
+  name: "wall" | "curve";
+}
+const { name } = Astro.props;
+const wall = wallPaths(WALL_START);
+const dot = curvePoint(CURVE_START);
+---
+<div class="draggable" data-picture={name}>
+  {name === "wall" ? (
+    <input type="range" min="-100" max="100" value={WALL_START} aria-label="Push the wall sideways" />
+    <svg viewBox="0 0 592 205" aria-hidden="true" fill="none">
+      <path d="M96 187H496" stroke="var(--deep)" stroke-width="10" />
+      <path data-part="a" d={wall.a} fill="var(--faint)" />
+      <path data-part="b" d={wall.b} fill="var(--pale)" />
+      <path data-part="c" d={wall.c} fill="var(--mid)" />
+      <path data-part="d" d={wall.d} fill="var(--main)" />
+      <path data-part="top" d={wall.top} stroke="var(--deep)" stroke-width="10" />
+    </svg>
+  ) : (
+    <input type="range" min="0" max="360" value={CURVE_START} aria-label="Move the dot along the curve" />
+    <svg viewBox="0 0 592 205" aria-hidden="true" fill="none">
+      <path d={`${curveLine}V205H0Z`} fill="var(--pale)" />
+      <path d={curveLine} stroke="var(--main)" stroke-width="6" />
+      <circle cx={dot.x} cy={dot.y} r="22" fill="var(--deep)" />
+    </svg>
+  )}
+</div>
+
+<script>
+  import { curvePoint, isLowest, wallPaths } from "../lib/pictures";
+
+  for (const picture of document.querySelectorAll<HTMLElement>("[data-picture]")) {
+    const input = picture.querySelector("input")!;
+    const draw = () => {
+      const value = Number(input.value);
+      if (picture.dataset.picture === "wall") {
+        for (const [part, d] of Object.entries(wallPaths(value))) {
+          picture.querySelector(`[data-part=${part}]`)!.setAttribute("d", d || "M0 0");
+        }
+        return;
+      }
+      const { x, y } = curvePoint(value);
+      const dot = picture.querySelector("circle")!;
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", y);
+      const hint = picture.parentElement!.querySelector("[data-hint]")!;
+      const text = isLowest(value) ? "Lowest energy found." : "Drag to lower the energy.";
+      if (hint.textContent !== text) hint.textContent = text;
+    };
+    input.addEventListener("input", draw);
+    draw(); // the browser may restore the slider after going back
+  }
+</script>

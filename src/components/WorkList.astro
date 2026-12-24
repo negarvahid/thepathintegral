@@ -1,0 +1,42 @@
+---
+import DraggablePicture from "./DraggablePicture.astro";
+import type { Work } from "../data/selectedWork";
+
+interface Props {
+  works: Work[];
+}
+const { works } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/pictures/*.svg", { eager: true });
+const pictureSrc = (name?: string) => files[`../assets/pictures/${name}.svg`]?.default.src;
+const hints = { wall: "Drag to push the wall.", curve: "Drag to lower the energy." };
+const isDraggable = (name?: string): name is keyof typeof hints => name !== undefined && name in hints;
+---
+<div class="works">
+  {works.map((work) => {
+    const words = (
+      <Fragment>
+      <span class="work-title">{work.title}</span>
+      <span class:list={["work-credit", { external: work.madeFor }]}>
+        {work.madeFor ? `Made for ${work.madeFor} ↗` : "The Path Integral"}
+      </span>
+      {work.date && <span class="work-date">{work.date}</span>}
+      </Fragment>
+    );
+    const topics = work.topics.join(" ");
+    return isDraggable(work.picture) ? (
+      <div class="work project" data-topics={topics}>
+        <DraggablePicture name={work.picture} />
+        <div class="project-text">
+          <a href={work.href}>{words}</a>
+          <span class="work-hint" data-hint aria-live="polite">{hints[work.picture]}</span>
+        </div>
+      </div>
+    ) : (
+      <a class="work" href={work.href} data-topics={topics}>
+        {pictureSrc(work.picture) && <img src={pictureSrc(work.picture)} width="280" height="205" alt="" class:list={{ external: work.madeFor }} />}
+        <span class="work-text">{words}</span>
+      </a>
+    );
+  })}
+</div>

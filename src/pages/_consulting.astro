@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { services } from "../data/services";
+---
+<BaseLayout
+  title="Consulting | The Path Integral"
+  description="Work with Negar Vahid on AI engineering, business strategy, technical storytelling and quantum algorithms."
+  current="consulting"
+>
+  <h1>Consulting</h1>
+  {services.map((service) => (
+    <section class="category">
+      <h2>{service.title}</h2>
+      {service.description && <p class="quiet">{service.description}</p>}
+    </section>
+  ))}
+  <p class="contact-links">
+    <a href="mailto:contact@thepathintegral.org?subject=Consulting">Email contact@thepathintegral.org</a>
+  </p>
+</BaseLayout>

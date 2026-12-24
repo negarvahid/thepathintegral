@@ -1,0 +1,14 @@
+---
+import WorkList from "./WorkList.astro";
+import type { Work } from "../data/selectedWork";
+
+interface Props {
+  name: string;
+  works: Work[];
+}
+const { name, works } = Astro.props;
+---
+<section class="category" data-category={name.toLowerCase()}>
+  <h2>{name}</h2>
+  {works.length > 0 ? <WorkList works={works} /> : <p class="coming-soon">Coming soon</p>}
+</section>
